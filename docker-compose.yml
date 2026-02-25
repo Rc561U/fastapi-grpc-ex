@@ -1,0 +1,35 @@
+version: '3.8'
+
+services:
+  # Go gRPC Auth Service
+  auth-service:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: auth-service
+    ports:
+      - "50051:50051"
+    networks:
+      - grpc-network
+    restart: unless-stopped
+
+  # FastAPI Client Service
+  api-service:
+    build:
+      context: ./fastapi
+      dockerfile: Dockerfile
+    container_name: api-service
+    ports:
+      - "8000:8000"
+    environment:
+      - GRPC_SERVER_HOST=auth-service
+      - GRPC_SERVER_PORT=50051
+    depends_on:
+      - auth-service
+    networks:
+      - grpc-network
+    restart: unless-stopped
+
+networks:
+  grpc-network:
+    driver: bridge
